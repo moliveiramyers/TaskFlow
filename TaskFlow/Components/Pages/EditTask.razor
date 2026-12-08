@@ -1,0 +1,91 @@
+@page "/edittask/{id:int}"
+
+@using Microsoft.EntityFrameworkCore
+@using TaskFlow.Data
+@using TaskFlow.Models
+@inject TaskFlowContext Db
+@inject UserState UserState
+@inject NavigationManager Navigation
+
+
+@code {
+    [Parameter]
+    public int Id { get; set; }
+    private TaskItem? task;
+    protected override async Task OnInitializedAsync()
+    {
+        if (UserState.SelectedUser == null)
+        {
+            Navigation.NavigateTo("/profiles");
+            return;
+        }
+
+        task = await Db.Tasks.FirstOrDefaultAsync(t =>
+            t.Id == Id &&
+            t.UserId == UserState.SelectedUser.Id);
+
+        if (task == null)
+        {
+            Navigation.NavigateTo("/mytasks");
+        }
+    }
+    private async Task SaveTask()
+    {
+          if (task == null || UserState.SelectedUser == null)
+        return;
+
+        await Db.SaveChangesAsync();
+        Navigation.NavigateTo("/mytasks");
+    }
+}
+
+@if (task == null)
+{
+    <p>Loading task...</p>
+}
+else
+{
+    <h3>Edit Task: @task.Title</h3>
+    <label>Title: </label>
+    <EditForm Model="task" OnValidSubmit="SaveTask">
+        <DataAnnotationsValidator />
+        <ValidationSummary />
+
+        <div>
+            <label>Title:</label>
+            <InputText @bind-Value="task.Title" maxlength="100"/>
+        </div>
+
+        <div>
+            <label>Description:</label>
+            <InputTextArea @bind-Value="task.Description" maxlength="500" />
+        </div>
+        <div>
+            <label>Priority:</label>
+            <InputSelect @bind-Value="task.Priority">
+                <option value="Low">Low</option>
+                <option value="Medium">Medium</option>
+                <option value="High">High</option>
+            </InputSelect>
+            <ValidationMessage For="@(() => task.Priority)" />
+        </div>
+
+        <div>
+            <label>Status:</label>
+            <InputSelect @bind-Value="task.Status">
+                <option value="ToDo">To Do</option>
+                <option value="InProgress">In Progress</option>
+                <option value="Completed">Completed</option>
+            </InputSelect>
+            <ValidationMessage For="@(() => task.Status)" />
+        </div>
+        <div>
+            <label>Due Date:</label>
+            <InputDate @bind-Value="task.DueDate" min="@DateTime.Today.ToString("yyyy-MM-dd")" />
+            <ValidationMessage For="@(() => task.DueDate)" />
+        </div>
+
+
+        <button type="submit">Save Task</button>
+    </EditForm>
+}

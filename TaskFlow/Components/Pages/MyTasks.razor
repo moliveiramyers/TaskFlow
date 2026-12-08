@@ -5,6 +5,7 @@
 @inject TaskFlowContext Db
 @inject UserState UserState
 @inject NavigationManager Navigation
+@inject IJSRuntime JS
 
 @code {
     private List<TaskItem> tasks = new();
@@ -26,6 +27,30 @@
     {
         Navigation.NavigateTo("/createtask");
     }
+    private void EditTask(int taskId)
+    {
+        Navigation.NavigateTo($"/edittask/{taskId}");
+    }
+    private async Task DeleteTask(int taskId)
+    {
+        bool confirmed = await JS.InvokeAsync<bool>(
+            "confirm",
+            "Are you sure you want to delete this task?");
+        if (!confirmed)
+        {
+            return;
+        }
+        var task = await Db.Tasks.FirstOrDefaultAsync(t => t.Id == taskId && t.UserId == UserState.SelectedUser!.Id);
+
+        if(task != null)
+        {
+            Db.Tasks.Remove(task);
+            await Db.SaveChangesAsync();
+
+            tasks.Remove(task); 
+        }
+    }
+
 }
 
 
@@ -51,6 +76,9 @@ else
             <p>Priority: @task.Priority</p>
             <p>Status: @task.Status</p>
         </div>
+        <button @onclick="()=> EditTask(task.Id)">Edit</button>
+        <button @onclick="()=> DeleteTask(task.Id)">Delete</button>
+
     }
 }
 

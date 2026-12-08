@@ -1,0 +1,68 @@
+@page "/createtask"
+@using Microsoft.EntityFrameworkCore
+@using TaskFlow.Models
+@using TaskFlow.Data
+@using System.ComponentModel.DataAnnotations
+@inject TaskFlowContext Db
+@inject UserState UserState
+@inject NavigationManager Navigation
+
+@code {
+    private TaskItem newTask = new();
+
+    private async Task SaveTask()
+    {
+        newTask.UserId = UserState.SelectedUser!.Id;
+        newTask.CreatedTime = DateTime.Now;
+    Db.Tasks.Add(newTask);
+
+        await Db.SaveChangesAsync();
+        Navigation.NavigateTo("/mytasks");
+    }
+}
+
+<h3>Create New Task</h3>
+
+<EditForm Model="newTask" OnValidSubmit="SaveTask">
+    <DataAnnotationsValidator />
+    <ValidationSummary />
+
+    <div>
+        <label>Title:</label>
+        <InputText @bind-Value="newTask.Title" maxlength="100"/>
+    </div>
+
+    <div>
+        <label>Description:</label>
+        <InputTextArea @bind-Value="newTask.Description" maxlength="500"/>
+    </div>
+    <div>
+        <label>Priority:</label>
+        <InputSelect @bind-Value="newTask.Priority">
+            <option value="-1">-- Select Priority --</option>
+            <option value="Low">Low</option>
+            <option value="Medium">Medium</option>
+            <option value="High">High</option>
+        </InputSelect>
+        <ValidationMessage For="@(() => newTask.Priority)" />
+    </div>
+
+    <div>
+        <label>Status:</label>
+        <InputSelect @bind-Value="newTask.Status">
+            <option value="-1">-- Select Status --</option>
+            <option value="ToDo">To Do</option>
+            <option value="InProgress">In Progress</option>
+            <option value="Completed">Completed</option>
+        </InputSelect>
+        <ValidationMessage For="@(() => newTask.Status)" />
+    </div>
+    <div>
+        <label>Due Date:</label>
+        <InputDate @bind-Value="newTask.DueDate" min="@DateTime.Today.ToString("yyyy-MM-dd")" />
+        <ValidationMessage For="@(() => newTask.DueDate)" />
+    </div>
+
+
+    <button type="submit">Save Task</button>
+</EditForm>

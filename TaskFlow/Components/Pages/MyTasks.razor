@@ -1,0 +1,56 @@
+@page "/mytasks"
+@using Microsoft.EntityFrameworkCore
+@using TaskFlow.Models
+@using TaskFlow.Data
+@inject TaskFlowContext Db
+@inject UserState UserState
+@inject NavigationManager Navigation
+
+@code {
+    private List<TaskItem> tasks = new();
+
+    protected override async Task OnInitializedAsync()
+    {
+        if (UserState.SelectedUser == null)
+        {
+            Navigation.NavigateTo("/profiles");
+            return;
+        }
+
+        tasks = await Db.Tasks
+            .Where(t => t.UserId == UserState.SelectedUser.Id)
+            .ToListAsync();
+    }
+
+    private void GoToCreateTask()
+    {
+        Navigation.NavigateTo("/createtask");
+    }
+}
+
+
+<h3>My Tasks</h3>
+<button @onclick="GoToCreateTask">+ Create Task</button>
+
+@if (UserState.SelectedUser != null)
+{
+    <p>Welcome, @UserState.SelectedUser.Name!</p>
+}
+
+@if (tasks.Count == 0)
+{
+    <p>You don't have any tasks yet.</p>
+}
+else
+{
+    @foreach (var task in tasks)
+    {
+        <div>
+            <h4>@task.Title</h4>
+            <p>@task.Description</p>
+            <p>Priority: @task.Priority</p>
+            <p>Status: @task.Status</p>
+        </div>
+    }
+}
+

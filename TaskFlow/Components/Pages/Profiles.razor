@@ -1,0 +1,67 @@
+@page "/profiles"
+@using Microsoft.EntityFrameworkCore
+@using Microsoft.VisualBasic
+@using TaskFlow.Data
+@using TaskFlow.Models
+@using Microsoft.EntityFrameworkCore
+@inject TaskFlowContext Db
+@inject UserState UserState
+@inject NavigationManager Navigation
+
+@code {
+    private string name = "";
+    private string username = "";
+
+    private string errorMessage = "";
+
+    private async Task LoginOrRegister()
+    {
+        errorMessage = "";
+
+        if (string.IsNullOrWhiteSpace(username))
+        {
+            errorMessage = "Please enter your username.";
+            return;
+        }
+        var user = await Db.Users.FirstOrDefaultAsync(u => u.Username == username);
+        if (user == null)
+        {
+            if (string.IsNullOrWhiteSpace(name))
+            {
+                errorMessage = "Please enter your name to create an account.";
+                return;
+            }
+            user = new User
+            {
+                Name = name,
+                Username = username
+            };
+            Db.Users.Add(user);
+            await Db.SaveChangesAsync();
+            Navigation.NavigateTo("/mytasks");
+
+        }
+        UserState.SelectedUser = user;
+        Navigation.NavigateTo("/mytasks");
+       
+    }
+}
+
+<h3>User Profiles</h3>
+
+<p>Log in with your username or create a new account.</p>
+
+<div>
+    <label>Name:</label>
+    <InputText @bind-Value="name" />
+</div>
+
+<div>
+    <label>Username:</label>
+    <InputText @bind-Value="username" />
+</div>
+<button @onclick="LoginOrRegister">Continue</button>
+@if (!string.IsNullOrEmpty(errorMessage))
+{
+    <p style="color: red">@errorMessage</p>
+}

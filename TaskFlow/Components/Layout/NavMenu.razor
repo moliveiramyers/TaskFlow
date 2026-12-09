@@ -1,30 +1,83 @@
-﻿<div class="top-row ps-3 navbar navbar-dark">
-    <div class="container-fluid">
-        <a class="navbar-brand" href="">TaskFlow</a>
-    </div>
-</div>
+﻿@implements IDisposable
+@using TaskFlow.Data
+@inject UserState UserState
+@inject NavigationManager Navigation
+@inject IJSRuntime JS
 
-<input type="checkbox" title="Navigation menu" class="navbar-toggler" />
+@code {
+    protected override void OnInitialized()
+    {
+        UserState.OnChange += UpdateMenu;
+    }
 
-<div class="nav-scrollable" onclick="document.querySelector('.navbar-toggler').click()">
-    <nav class="nav flex-column">
-        <div class="nav-item px-3">
-            <NavLink class="nav-link" href="" Match="NavLinkMatch.All">
-                <span class="bi bi-house-door-fill-nav-menu" aria-hidden="true"></span> Home
-            </NavLink>
-        </div>
+    private void UpdateMenu()
+    {
+        _ = InvokeAsync(StateHasChanged);
+    }
 
-        <div class="nav-item px-3">
-            <NavLink class="nav-link" href="counter">
-                <span class="bi bi-plus-square-fill-nav-menu" aria-hidden="true"></span> Counter
-            </NavLink>
-        </div>
+    private async Task Logout()
+{
+    UserState.ClearUser();
 
-        <div class="nav-item px-3">
-            <NavLink class="nav-link" href="weather">
-                <span class="bi bi-list-nested-nav-menu" aria-hidden="true"></span> Weather
-            </NavLink>
-        </div>
-    </nav>
-</div>
+    await JS.InvokeVoidAsync("userStorage.clearUser");
+
+    Navigation.NavigateTo("/profiles");
+}
+
+    public void Dispose()
+    {
+        UserState.OnChange -= UpdateMenu;
+    }
+}
+
+<nav class="taskflow-nav">
+
+    @if (UserState.SelectedUser != null)
+    {
+        <div class="nav-section-label">WORKSPACE</div>
+
+        <NavLink href="/dashboard" class="menu-link">
+            <span class="menu-icon">
+                <svg viewBox="0 0 24 24">
+                    <rect x="3" y="3" width="7" height="7" rx="1.5" />
+                    <rect x="14" y="3" width="7" height="7" rx="1.5" />
+                    <rect x="3" y="14" width="7" height="7" rx="1.5" />
+                    <rect x="14" y="14" width="7" height="7" rx="1.5" />
+                </svg>
+            </span>
+            Dashboard
+        </NavLink>
+
+        <NavLink href="/mytasks" class="menu-link">
+            <span class="menu-icon">
+                <svg viewBox="0 0 24 24">
+                    <path d="M8 6h13M8 12h13M8 18h13" />
+                    <path d="m3 6 1 1 2-2M3 12l1 1 2-2M3 18l1 1 2-2" />
+                </svg>
+            </span>
+            My Tasks
+        </NavLink>
+
+        <div class="nav-spacer"></div>
+
+        <button class="menu-link logout-button" @onclick="Logout">
+            <span class="menu-icon">
+                <svg viewBox="0 0 24 24">
+                    <path d="M10 17l5-5-5-5" />
+                    <path d="M15 12H3" />
+                    <path d="M12 3h6a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-6" />
+                </svg>
+            </span>
+            Log Out
+        </button>
+    }
+    else
+    {
+        <NavLink href="/profiles" class="menu-link">
+            Sign In / Create Account
+        </NavLink>
+    }
+
+</nav>
+
 

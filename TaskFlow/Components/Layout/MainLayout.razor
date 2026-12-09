@@ -1,19 +1,62 @@
-﻿@inherits LayoutComponentBase
+﻿@using TaskFlow.Data
+@inherits LayoutComponentBase
 
-<div class="page">
-    <div class="sidebar">
+@inject UserState UserState
+@inject TaskFlowContext Db
+@inject IJSRuntime JS
+
+
+@code {
+    private bool menuOpen = false;
+
+    private void ToggleMenu()
+    {
+        menuOpen = !menuOpen;
+    }
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            await UserState.RestoreUser(Db, JS);
+            StateHasChanged();
+        }
+    }
+}  
+
+<div class="app-layout">
+
+    <aside class="desktop-sidebar">
+        <a href="/profiles" class="sidebar-logo">TaskFlow</a>
+
         <NavMenu />
-    </div>
+    </aside>
 
-    <main>
-        <div class="top-row px-4">
-            <a href="https://learn.microsoft.com/aspnet/core/" target="_blank">About</a>
+    <div class="main-area">
+
+        <header class="mobile-header">
+            <a href="/profiles" class="mobile-logo">TaskFlow</a>
+
+            <button class="menu-toggle" @onclick="ToggleMenu" aria-label="Toggle navigation menu">
+                ☰
+            </button>
+        </header>
+
+        <div class="mobile-menu @(menuOpen ? "open" : "")">
+            <NavMenu />
         </div>
 
-        <article class="content px-4">
+        <main class="page-content">
             @Body
-        </article>
-    </main>
+        </main>
+
+        <footer class="app-footer">
+            <span>TaskFlow</span>
+            <span>Organize your tasks. Stay focused. Get things done.</span>
+            <span>© 2026 TaskFlow</span>
+        </footer>
+
+    </div>
+
 </div>
 
 <div id="blazor-error-ui" data-nosnippet>
@@ -21,3 +64,4 @@
     <a href="." class="reload">Reload</a>
     <span class="dismiss">🗙</span>
 </div>
+

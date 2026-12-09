@@ -43,16 +43,16 @@ build_metadata.AdditionalFiles.CssScope =
 build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50c1xQYWdlc1xDcmVhdGVUYXNrLnJhem9y
 build_metadata.AdditionalFiles.CssScope = 
 
+[C:/CSE325/Project_CSE325/Task-Management-App/TaskFlow/Components/Pages/Dashboard.razor]
+build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50c1xQYWdlc1xEYXNoYm9hcmQucmF6b3I=
+build_metadata.AdditionalFiles.CssScope = 
+
 [C:/CSE325/Project_CSE325/Task-Management-App/TaskFlow/Components/Pages/EditTask.razor]
 build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50c1xQYWdlc1xFZGl0VGFzay5yYXpvcg==
 build_metadata.AdditionalFiles.CssScope = 
 
 [C:/CSE325/Project_CSE325/Task-Management-App/TaskFlow/Components/Pages/Error.razor]
 build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50c1xQYWdlc1xFcnJvci5yYXpvcg==
-build_metadata.AdditionalFiles.CssScope = 
-
-[C:/CSE325/Project_CSE325/Task-Management-App/TaskFlow/Components/Pages/Home.razor]
-build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50c1xQYWdlc1xIb21lLnJhem9y
 build_metadata.AdditionalFiles.CssScope = 
 
 [C:/CSE325/Project_CSE325/Task-Management-App/TaskFlow/Components/Pages/MyTasks.razor]
@@ -79,6 +79,10 @@ build_metadata.AdditionalFiles.CssScope =
 build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50c1xfSW1wb3J0cy5yYXpvcg==
 build_metadata.AdditionalFiles.CssScope = 
 
+[C:/CSE325/Project_CSE325/Task-Management-App/TaskFlow/Components/Layout/LandingLayout.razor]
+build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50c1xMYXlvdXRcTGFuZGluZ0xheW91dC5yYXpvcg==
+build_metadata.AdditionalFiles.CssScope = b-3cb7hiviyr
+
 [C:/CSE325/Project_CSE325/Task-Management-App/TaskFlow/Components/Layout/MainLayout.razor]
 build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50c1xMYXlvdXRcTWFpbkxheW91dC5yYXpvcg==
 build_metadata.AdditionalFiles.CssScope = b-lumq4bmu1d
@@ -90,3 +94,7 @@ build_metadata.AdditionalFiles.CssScope = b-0vopw5h1mv
 [C:/CSE325/Project_CSE325/Task-Management-App/TaskFlow/Components/Layout/ReconnectModal.razor]
 build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50c1xMYXlvdXRcUmVjb25uZWN0TW9kYWwucmF6b3I=
 build_metadata.AdditionalFiles.CssScope = b-6kr1rkrydj
+
+[C:/CSE325/Project_CSE325/Task-Management-App/TaskFlow/Components/Pages/Home.razor]
+build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50c1xQYWdlc1xIb21lLnJhem9y
+build_metadata.AdditionalFiles.CssScope = b-775shsx2gj

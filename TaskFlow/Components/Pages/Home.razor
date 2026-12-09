@@ -1,7 +1,46 @@
-﻿@page "/"
+﻿
+@page "/"
+@layout LandingLayout
 
-<PageTitle>Home</PageTitle>
+<PageTitle>TaskFlow</PageTitle>
 
-<h1>Hello, world!</h1>
+<div class="home-page">
 
-Welcome to your new app.
+    <header>
+        <h2>TaskFlow</h2>
+        <a href="/profiles">Sign In</a>
+    </header>
+
+    <main>
+        <h1>Organize your day.</h1>
+
+        <p>
+            Manage your tasks, track your progress,
+            and stay focused on what matters.
+        </p>
+
+        <a href="/profiles" class="start-button">Get Started</a>
+    </main>
+
+    <section>
+        <div>
+            <h3>Organize</h3>
+            <p>Keep your tasks in one place.</p>
+        </div>
+
+        <div>
+            <h3>Prioritize</h3>
+            <p>Focus on what matters most.</p>
+        </div>
+
+        <div>
+            <h3>Track</h3>
+            <p>Follow your daily progress.</p>
+        </div>
+    </section>
+
+    <footer>
+        © 2026 TaskFlow
+    </footer>
+
+</div>

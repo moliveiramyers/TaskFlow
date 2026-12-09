@@ -245,8 +245,6 @@ C:\CSE325\Project_CSE325\Task-Management-App\TaskFlow\obj\Debug\net10.0\compress
 C:\CSE325\Project_CSE325\Task-Management-App\TaskFlow\obj\Debug\net10.0\compressed\7tstz4rj8f-{0}-abdmv1u4y3-abdmv1u4y3.gz
 C:\CSE325\Project_CSE325\Task-Management-App\TaskFlow\obj\Debug\net10.0\compressed\mvovjjdg5d-{0}-xmryko9e6j-xmryko9e6j.gz
 C:\CSE325\Project_CSE325\Task-Management-App\TaskFlow\obj\Debug\net10.0\compressed\ma00gu4buu-{0}-7d17r9czpp-7d17r9czpp.gz
-C:\CSE325\Project_CSE325\Task-Management-App\TaskFlow\obj\Debug\net10.0\compressed\ilriuwd5co-{0}-0myeznnaaf-0myeznnaaf.gz
-C:\CSE325\Project_CSE325\Task-Management-App\TaskFlow\obj\Debug\net10.0\compressed\iqlri6ckzu-{0}-0myeznnaaf-0myeznnaaf.gz
 C:\CSE325\Project_CSE325\Task-Management-App\TaskFlow\obj\Debug\net10.0\staticwebassets.build.json
 C:\CSE325\Project_CSE325\Task-Management-App\TaskFlow\obj\Debug\net10.0\staticwebassets.build.json.cache
 C:\CSE325\Project_CSE325\Task-Management-App\TaskFlow\obj\Debug\net10.0\staticwebassets.development.json
@@ -258,3 +256,8 @@ C:\CSE325\Project_CSE325\Task-Management-App\TaskFlow\obj\Debug\net10.0\refint\T
 C:\CSE325\Project_CSE325\Task-Management-App\TaskFlow\obj\Debug\net10.0\TaskFlow.pdb
 C:\CSE325\Project_CSE325\Task-Management-App\TaskFlow\obj\Debug\net10.0\TaskFlow.genruntimeconfig.cache
 C:\CSE325\Project_CSE325\Task-Management-App\TaskFlow\obj\Debug\net10.0\ref\TaskFlow.dll
+C:\CSE325\Project_CSE325\Task-Management-App\TaskFlow\obj\Debug\net10.0\scopedcss\Components\Layout\LandingLayout.razor.rz.scp.css
+C:\CSE325\Project_CSE325\Task-Management-App\TaskFlow\obj\Debug\net10.0\scopedcss\Components\Pages\Home.razor.rz.scp.css
+C:\CSE325\Project_CSE325\Task-Management-App\TaskFlow\obj\Debug\net10.0\compressed\f8drkb1vpt-{0}-z1q40iuo1u-z1q40iuo1u.gz
+C:\CSE325\Project_CSE325\Task-Management-App\TaskFlow\obj\Debug\net10.0\compressed\ilriuwd5co-{0}-v1cp8namu9-v1cp8namu9.gz
+C:\CSE325\Project_CSE325\Task-Management-App\TaskFlow\obj\Debug\net10.0\compressed\iqlri6ckzu-{0}-v1cp8namu9-v1cp8namu9.gz

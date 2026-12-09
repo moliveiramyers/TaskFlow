@@ -8,21 +8,31 @@
 @inject IJSRuntime JS
 
 @code {
+    private bool isLoading = true;
     private List<TaskItem> tasks = new();
 
-    protected override async Task OnInitializedAsync()
+    private string selectedStatus = "All";
+    private string selectedPriority = "All";
+    protected override async Task OnAfterRenderAsync(bool firstRender)
     {
-        if (UserState.SelectedUser == null)
+        if (firstRender)
         {
-            Navigation.NavigateTo("/profiles");
-            return;
+            await UserState.RestoreUser(Db, JS);
+
+            if (UserState.SelectedUser == null)
+            {
+                Navigation.NavigateTo("/profiles");
+                return;
+            }
+
+            tasks = await Db.Tasks
+                .Where(t => t.UserId == UserState.SelectedUser.Id)
+                .ToListAsync();
+
+            isLoading = false;
+            StateHasChanged();
         }
-
-        tasks = await Db.Tasks
-            .Where(t => t.UserId == UserState.SelectedUser.Id)
-            .ToListAsync();
     }
-
     private void GoToCreateTask()
     {
         Navigation.NavigateTo("/createtask");
@@ -42,43 +52,177 @@
         }
         var task = await Db.Tasks.FirstOrDefaultAsync(t => t.Id == taskId && t.UserId == UserState.SelectedUser!.Id);
 
-        if(task != null)
+        if (task != null)
         {
             Db.Tasks.Remove(task);
             await Db.SaveChangesAsync();
 
-            tasks.Remove(task); 
+            tasks.Remove(task);
+        }
+    
+    }
+    private void GoToDashboard()
+    {
+        Navigation.NavigateTo("/dashboard");
+    }
+    private IEnumerable<TaskItem> FilteredTasks
+    {
+        get
+        {
+            return tasks.Where(task =>
+            {
+                bool matchesStatus =
+                    selectedStatus == "All" ||
+                    task.Status.ToString() == selectedStatus;
+
+                bool matchesPriority =
+                    selectedPriority == "All" ||
+                    task.Priority.ToString() == selectedPriority;
+
+                return matchesStatus && matchesPriority;
+            });
         }
     }
-
 }
 
-
-<h3>My Tasks</h3>
-<button @onclick="GoToCreateTask">+ Create Task</button>
-
-@if (UserState.SelectedUser != null)
+@if (isLoading)
 {
-    <p>Welcome, @UserState.SelectedUser.Name!</p>
-}
-
-@if (tasks.Count == 0)
-{
-    <p>You don't have any tasks yet.</p>
+    <p>Loading...</p>
 }
 else
 {
-    @foreach (var task in tasks)
-    {
-        <div>
-            <h4>@task.Title</h4>
-            <p>@task.Description</p>
-            <p>Priority: @task.Priority</p>
-            <p>Status: @task.Status</p>
+
+    <h3 style="margin: 0 0 20px 0;
+        font-size: 26px;
+        font-weight: 700;
+        color: #1e293b;">
+        My Tasks
+    </h3>
+    <div style="display: flex;
+        flex-wrap: wrap;
+        align-items: end;
+        gap: 16px;
+        padding: 18px;
+        margin: 20px 0;
+        background-color: #f8fafc;
+        border: 1px solid #e2e8f0;
+        border-radius: 12px;">
+
+        <div style="display: flex; flex-direction: column; gap: 6px;">
+            <label style="font-size: 13px; font-weight: 600; color: #475569;">
+                Filter by Status
+            </label>
+            <select @bind="selectedStatus"
+                    style="min-width: 170px; padding: 9px 12px; border: 1px solid #cbd5e1; border-radius: 7px; background-color: white;">
+                <option value="All">All Statuses</option>
+                <option value="ToDo">To Do</option>
+                <option value="InProgress">In Progress</option>
+                <option value="Completed">Completed</option>
+            </select>
         </div>
-        <button @onclick="()=> EditTask(task.Id)">Edit</button>
-        <button @onclick="()=> DeleteTask(task.Id)">Delete</button>
 
+        <div style="display: flex; flex-direction: column; gap: 6px;">
+            <label style="font-size: 13px; font-weight: 600; color: #475569;">
+                Filter by Priority
+            </label>
+            <select @bind="selectedPriority"
+                    style="min-width: 170px; padding: 9px 12px; border: 1px solid #cbd5e1; border-radius: 7px; background-color: white;">
+                <option value="All">All Priorities</option>
+                <option value="Low">Low</option>
+                <option value="Medium">Medium</option>
+                <option value="High">High</option>
+            </select>
+        </div>
+
+    </div>
+    <button style="background-color: #475569;
+    color: white;
+    padding: 10px 18px;
+    margin: 10px 18px;
+    border: none;
+    border-radius: 7px;
+    cursor: pointer;" @onclick="GoToDashboard">Dashboard</button>
+
+    <button style="background-color: #2563EB;
+    color: white;
+    padding: 10px 18px;
+    margin: 10px 18px;
+    border: none;
+    border-radius: 7px;
+    cursor: pointer;" @onclick="GoToCreateTask">Create Task</button>
+
+    @if (UserState.SelectedUser != null)
+    {
+        <p style="margin: 8px 0 24px 0; color: #64748b; font-size: 30px;">
+            Welcome, @UserState.SelectedUser.Name!
+        </p>
     }
-}
 
+    @if (!FilteredTasks.Any())
+    {
+        <p>No tasks found for the selected filters.</p>
+    }
+    else
+    {
+        <div style="display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 20px;
+            width: 100%;">
+            @foreach (var task in FilteredTasks)
+            {
+                <div style="border: 1px solid #e2e8f0;
+                    border-radius: 12px;
+                    padding: 18px;
+                    background-color: white;
+                    box-shadow: 0 2px 6px rgba(0,0,0,0.06);
+                    min-width: 0;
+                    position: relative;">
+                    <h4>@task.Title</h4>
+                    <p>Due Date: @task.DueDate.ToString("dd/MM/yyyy")</p>
+                    @if (task.DueDate < DateTime.Today && task.Status != Status.Completed)
+                    {
+                        <span style="position: absolute;
+                            top: 12px;
+                            right: 12px;
+                            background-color: rgba(220, 38, 38, 0.12);
+                            color: #b91c1c;
+                            padding: 4px 9px;
+                            border-radius: 5px;
+                            font-size: 11px;
+                            font-weight: 600;">
+                            OVERDUE
+                        </span>
+                    }
+                    <p>@task.Description</p>
+                    <p>Priority:
+                        <span style="background-color: #fef3c7;
+                            color: #92400e;
+                            padding: 4px 8px;
+                            border-radius: 5px;
+                            font-size: 12px;
+                            font-weight: 600;">
+                            @task.Priority
+                        </span>
+                    </p>
+                    <p> Status:
+                        <span style="background-color: #dbeafe;
+                            color: #1e40af;
+                            padding: 4px 8px;
+                            border-radius: 5px;
+                            font-size: 12px;
+                            font-weight: 600;">
+                            @task.Status
+                        </span>
+                    </p>
+        
+                    <button style="background-color: #2563eb; color: white; padding: 8px 14px; border: none; border-radius: 5px;"
+                            @onclick="() => EditTask(task.Id)">Edit</button>
+                    <button
+                    style="background-color: #dc2626; color: white; padding: 8px 14px; border: none; border-radius: 5px; margin-left: 8px;"
+                    @onclick="() => DeleteTask(task.Id)">Delete</button>
+                </div>
+            }
+        </div>
+    }
+
+}

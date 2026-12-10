@@ -2,7 +2,8 @@ using System.ComponentModel.DataAnnotations;
 
 namespace TaskFlow.Models;
 
-
+/// Custom validation attribute that prevents users from selecting
+/// a due date earlier than the current date.
 public class FutureDateAttribute : ValidationAttribute
 {
     public override bool IsValid(object? value)
@@ -15,6 +16,9 @@ public class FutureDateAttribute : ValidationAttribute
         return false;
     }
 }
+
+/// Represents a task created by a user in the TaskFlow application.
+/// Contains task details, scheduling information, priority, and status.
 public class TaskItem
 {
 

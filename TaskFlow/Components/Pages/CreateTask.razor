@@ -11,12 +11,18 @@
 
 
 @code {
+    // Receives the task ID from the URL when editing an existing task.
     [Parameter]
     public int? Id { get; set; }
+
+    // Prevents multiple save operations from running at the same time.
     private bool isSaving = false;
+    // Stores the task information displayed and edited in the form.
     private TaskItem newTask = new();
     private bool isEditing = false;
     private bool isLoading = true;
+
+    /// Restores the selected user and loads the task when editing.
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
         if (firstRender)
@@ -28,11 +34,12 @@
                 Navigation.NavigateTo("/profiles");
                 return;
             }
-
+            // Loads the existing task when an ID is provided in the URL.
             if (Id.HasValue)
             {
                 isEditing = true;
 
+                // Retrieves the task only if it belongs to the selected user.
                 var existingTask = await Db.Tasks.FirstOrDefaultAsync(t =>
                     t.Id == Id.Value &&
                     t.UserId == UserState.SelectedUser.Id);
@@ -50,8 +57,12 @@
             StateHasChanged();
         }
     }
+
+
     private async Task SaveTask()
     {
+        // Stops the operation if a save is already running
+        // or if no user is currently selected.
         if (isSaving || UserState.SelectedUser == null)
             return;
 
@@ -65,6 +76,7 @@
             }
             else
             {
+                // Associates the new task with the currently selected user.
                 newTask.UserId = UserState.SelectedUser.Id;
                 newTask.CreatedTime = DateTime.Now;
 

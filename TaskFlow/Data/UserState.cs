@@ -4,12 +4,20 @@ using TaskFlow.Models;
 
 namespace TaskFlow.Data;
 
+/// Manages the currently selected user and keeps the user state
+/// synchronized with browser storage.
 public class UserState
 {
+    // Stores the currently selected user in the application.
+
     private User? selectedUser;
+
+    /// Event triggered whenever the selected user changes.
 
     public event Action? OnChange;
 
+    /// Gets or sets the currently selected user.
+    /// Notifies subscribed components when the user changes.
     public User? SelectedUser
     {
         get => selectedUser;
@@ -27,6 +35,9 @@ public class UserState
     {
         SelectedUser = null;
     }
+
+    /// Restores the previously selected user using the ID
+    /// stored in the browser's local storage.
     public async Task RestoreUser(TaskFlowContext db, IJSRuntime js)
     {
         var userId = await js.InvokeAsync<string>("userStorage.getUser");

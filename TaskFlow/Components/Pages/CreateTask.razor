@@ -7,187 +7,212 @@
 @inject TaskFlowContext Db
 @inject UserState UserState
 @inject NavigationManager Navigation
+@inject IJSRuntime JS
 
 
 @code {
     [Parameter]
     public int? Id { get; set; }
-
+    private bool isSaving = false;
     private TaskItem newTask = new();
     private bool isEditing = false;
-
-    protected override async Task OnInitializedAsync()
+    private bool isLoading = true;
+    protected override async Task OnAfterRenderAsync(bool firstRender)
     {
-        if (UserState.SelectedUser == null)
+        if (firstRender)
         {
-            Navigation.NavigateTo("/profiles");
-            return;
-        }
+            await UserState.RestoreUser(Db, JS);
 
-        if (Id.HasValue)
-        {
-            isEditing = true;
-
-            var existingTask = await Db.Tasks.FirstOrDefaultAsync(t =>
-                t.Id == Id.Value &&
-                t.UserId == UserState.SelectedUser.Id);
-
-            if (existingTask == null)
+            if (UserState.SelectedUser == null)
             {
-                Navigation.NavigateTo("/mytasks");
+                Navigation.NavigateTo("/profiles");
                 return;
             }
 
-            newTask = existingTask;
+            if (Id.HasValue)
+            {
+                isEditing = true;
+
+                var existingTask = await Db.Tasks.FirstOrDefaultAsync(t =>
+                    t.Id == Id.Value &&
+                    t.UserId == UserState.SelectedUser.Id);
+
+                if (existingTask == null)
+                {
+                    Navigation.NavigateTo("/mytasks");
+                    return;
+                }
+
+                newTask = existingTask;
+            }
+
+            isLoading = false;
+            StateHasChanged();
         }
     }
-
     private async Task SaveTask()
     {
-        if (UserState.SelectedUser == null)
+        if (isSaving || UserState.SelectedUser == null)
             return;
 
-        if (isEditing)
-        {
-            await Db.SaveChangesAsync();
-        }
-        else
-        {
-            newTask.UserId = UserState.SelectedUser.Id;
-            newTask.CreatedTime = DateTime.Now;
+        isSaving = true;
 
-            Db.Tasks.Add(newTask);
-            await Db.SaveChangesAsync();
-        }
+        try
+        {
+            if (isEditing)
+            {
+                await Db.SaveChangesAsync();
+            }
+            else
+            {
+                newTask.UserId = UserState.SelectedUser.Id;
+                newTask.CreatedTime = DateTime.Now;
 
-        Navigation.NavigateTo("/mytasks");
+                Db.Tasks.Add(newTask);
+                await Db.SaveChangesAsync();
+            }
+
+            Navigation.NavigateTo("/mytasks");
+        }
+        finally
+        {
+            isSaving = false;
+        }
     }
 }
 
+@if (isLoading)
+{
+    <p>Loading...</p>
+}
+else
+{
 
-<h3 style="font-size: 26px;
-    font-weight: 700;
-    color: #1e293b;
-    margin-bottom: 20px;">
-    @(isEditing ? "Edit Task" : "Create New Task")</h3>
-    <div style="max-width: 650px;
-        margin: 20px auto;
-        padding: 28px;
-        background-color: white;
-        border: 1px solid #e2e8f0;
-        border-radius: 12px;
-        box-shadow: 0 2px 8px rgba(0,0,0,0.05);">
-        <EditForm Model="newTask" OnValidSubmit="SaveTask">
-            <DataAnnotationsValidator />
-            <ValidationSummary />
 
-            <div style="display: flex;
-                flex-direction: column;
-                gap: 7px;
-                margin-bottom: 18px;">
-                <label for="title" style="font-size: 14px;
-                font-weight: 600;
-                color: #334155;">Title:</label>
-                <InputText id="title" name="title" @bind-Value="newTask.Title" maxlength="100" placeholder="Enter task title" style="padding: 10px 12px;
-                border: 1px solid #cbd5e1;
-                border-radius: 7px;
-                width: 100%;" />
-            </div>
+    <h3 style="font-size: 26px;
+        font-weight: 700;
+        color: #1e293b;
+        margin-bottom: 20px;">
+        @(isEditing ? "Edit Task" : "Create New Task")</h3>
+        <div style="max-width: 650px;
+            margin: 20px auto;
+            padding: 28px;
+            background-color: white;
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);">
+            <EditForm Model="newTask" OnValidSubmit="SaveTask">
+                <DataAnnotationsValidator />
+                <ValidationSummary />
 
-            <div style="display: flex;
-                flex-direction: column;
-                gap: 7px;
-                margin-bottom: 18px;">
+                <div style="display: flex;
+                    flex-direction: column;
+                    gap: 7px;
+                    margin-bottom: 18px;">
+                    <label for="title" style="font-size: 14px;
+                    font-weight: 600;
+                    color: #334155;">Title:</label>
+                    <InputText id="title" name="title" @bind-Value="newTask.Title" maxlength="100"
+                               placeholder="Enter task title" style="padding: 10px 12px;
+                    border: 1px solid #cbd5e1;
+                    border-radius: 7px;
+                    width: 100%;" />
+                </div>
 
-                <label for="description" style="font-size: 14px; font-weight: 600; color: #334155;">
-                    Description
-                </label>
+                <div style="display: flex;
+                    flex-direction: column;
+                    gap: 7px;
+                    margin-bottom: 18px;">
 
-                <InputTextArea id="description" name="description" @bind-Value="newTask.Description" maxlength="500" placeholder="Describe your task..."
-                               rows="4" style="padding: 10px 12px;
-                border: 1px solid #cbd5e1;
-                border-radius: 7px;
-                width: 100%;
-                resize: vertical;" />
+                    <label for="description" style="font-size: 14px; font-weight: 600; color: #334155;">
+                        Description
+                    </label>
 
-                <ValidationMessage For="@(() => newTask.Description)" />
-            </div>
-            <div style="display: flex;
-                flex-direction: column;
-                gap: 7px;
-                margin-bottom: 18px;">
+                    <InputTextArea id="description" name="description" @bind-Value="newTask.Description" maxlength="500"
+                                   placeholder="Describe your task..." rows="4" style="padding: 10px 12px;
+                    border: 1px solid #cbd5e1;
+                    border-radius: 7px;
+                    width: 100%;
+                    resize: vertical;" />
 
-                <label for="priority" style="font-size: 14px; font-weight: 600; color: #334155;">
-                    Priority
-                </label>
+                    <ValidationMessage For="@(() => newTask.Description)" />
+                </div>
+                <div style="display: flex;
+                    flex-direction: column;
+                    gap: 7px;
+                    margin-bottom: 18px;">
 
-                <InputSelect id="priority" name="priority" @bind-Value="newTask.Priority" style="padding: 10px 12px;
+                    <label for="priority" style="font-size: 14px; font-weight: 600; color: #334155;">
+                        Priority
+                    </label>
+
+                    <InputSelect id="priority" name="priority" @bind-Value="newTask.Priority" style="padding: 10px 12px;
+                        border: 1px solid #cbd5e1;
+                        border-radius: 7px;
+                        background-color: white;
+                        width: 100%;">
+
+                        <option value="-1">-- Select Priority --</option>
+                        <option value="Low">Low</option>
+                        <option value="Medium">Medium</option>
+                        <option value="High">High</option>
+                    </InputSelect>
+
+                    <ValidationMessage For="@(() => newTask.Priority)" />
+                </div>
+
+                <div style="display: flex;
+                    flex-direction: column;
+                    gap: 7px;
+                    margin-bottom: 18px;">
+
+                    <label for="status" style="font-size: 14px; font-weight: 600; color: #334155;">
+                        Status
+                    </label>
+
+                    <InputSelect id="status" name="status" @bind-Value="newTask.Status" style="padding: 10px 12px;
+                        border: 1px solid #cbd5e1;
+                        border-radius: 7px;
+                        background-color: white;
+                        width: 100%;">
+
+                        <option value="-1">-- Select Status --</option>
+                        <option value="ToDo">To Do</option>
+                        <option value="InProgress">In Progress</option>
+                        <option value="Completed">Completed</option>
+                    </InputSelect>
+
+                    <ValidationMessage For="@(() => newTask.Status)" />
+                </div>
+                <div style="display: flex;
+                    flex-direction: column;
+                    gap: 7px;
+                    margin-bottom: 24px;">
+
+                    <label for="dueDate" style="font-size: 14px; font-weight: 600; color: #334155;">
+                        Due Date
+                    </label>
+
+                    <InputDate id="dueDate" name="dueDate" @bind-Value="newTask.DueDate"
+                               min="@DateTime.Today.ToString("yyyy-MM-dd")" style="padding: 10px 12px;
                     border: 1px solid #cbd5e1;
                     border-radius: 7px;
                     background-color: white;
-                    width: 100%;">
+                    width: 100%;" />
 
-                    <option value="-1">-- Select Priority --</option>
-                    <option value="Low">Low</option>
-                    <option value="Medium">Medium</option>
-                    <option value="High">High</option>
-                </InputSelect>
+                    <ValidationMessage For="@(() => newTask.DueDate)" />
+                </div>
 
-                <ValidationMessage For="@(() => newTask.Priority)" />
-            </div>
 
-            <div style="display: flex;
-                flex-direction: column;
-                gap: 7px;
-                margin-bottom: 18px;">
-
-                <label for="status" style="font-size: 14px; font-weight: 600; color: #334155;">
-                    Status
-                </label>
-
-                <InputSelect id="status" name="status" @bind-Value="newTask.Status" style="padding: 10px 12px;
-                    border: 1px solid #cbd5e1;
+                <button disabled="@isSaving" type="submit" style="background-color: #2563eb;
+                    color: white;
+                    padding: 11px 20px;
+                    border: none;
                     border-radius: 7px;
-                    background-color: white;
-                    width: 100%;">
-
-                    <option value="-1">-- Select Status --</option>
-                    <option value="ToDo">To Do</option>
-                    <option value="InProgress">In Progress</option>
-                    <option value="Completed">Completed</option>
-                </InputSelect>
-
-                <ValidationMessage For="@(() => newTask.Status)" />
-            </div>
-            <div style="display: flex;
-                flex-direction: column;
-                gap: 7px;
-                margin-bottom: 24px;">
-
-                <label for="dueDate" style="font-size: 14px; font-weight: 600; color: #334155;">
-                    Due Date
-                </label>
-
-                <InputDate id="dueDate"
-           name="dueDate" @bind-Value="newTask.DueDate" min="@DateTime.Today.ToString("yyyy-MM-dd")" style="padding: 10px 12px;
-                border: 1px solid #cbd5e1;
-                border-radius: 7px;
-                background-color: white;
-                width: 100%;" />
-
-                <ValidationMessage For="@(() => newTask.DueDate)" />
-            </div>
-    
-
-            <button type="submit" style="background-color: #2563eb;
-                color: white;
-                padding: 11px 20px;
-                border: none;
-                border-radius: 7px;
-                font-weight: 600;
-                cursor: pointer;
-                width: 100%;">
-                @(isEditing ? "Save Changes" : "Create Task")
-            </button>
-        </EditForm>
-    </div>
+                    font-weight: 600;
+                    cursor: pointer;
+                    width: 100%;">@(isSaving ? "Saving..." : isEditing ? "Save Changes" : "Create Task")
+                </button>
+            </EditForm>
+        </div>
+    }

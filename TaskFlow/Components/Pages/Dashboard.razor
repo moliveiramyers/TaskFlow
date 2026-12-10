@@ -5,26 +5,39 @@
 @inject TaskFlowContext Db
 @inject UserState UserState
 @inject NavigationManager Navigation
+@inject IJSRuntime JS
 
 @code {
+    private bool isLoading = true;
     private int TotalTasks;
     private int ToDoTasks;
     private int InProgressTasks;
     private int CompletedTasks;
 
-    protected override async Task OnInitializedAsync()
+    protected override async Task OnAfterRenderAsync(bool firstRender)
     {
-        if (UserState.SelectedUser == null)
+        if (firstRender)
         {
-            Navigation.NavigateTo("/profiles");
-            return;
-        }
-        var userTasks = await Db.Tasks.Where(t => t.UserId == UserState.SelectedUser.Id).ToListAsync();
+            await UserState.RestoreUser(Db, JS);
 
-        TotalTasks = userTasks.Count();
-        ToDoTasks = userTasks.Count(t => t.Status == Status.ToDo);
-        InProgressTasks = userTasks.Count(t => t.Status == Status.InProgress);
-        CompletedTasks = userTasks.Count(t => t.Status == Status.Completed);
+            if (UserState.SelectedUser == null)
+            {
+                Navigation.NavigateTo("/profiles");
+                return;
+            }
+
+            var userTasks = await Db.Tasks
+                .Where(t => t.UserId == UserState.SelectedUser.Id)
+                .ToListAsync();
+
+            TotalTasks = userTasks.Count;
+            ToDoTasks = userTasks.Count(t => t.Status == Status.ToDo);
+            InProgressTasks = userTasks.Count(t => t.Status == Status.InProgress);
+            CompletedTasks = userTasks.Count(t => t.Status == Status.Completed);
+
+            isLoading = false;
+            StateHasChanged();
+        }
     }
     private void GoToCreateTask()
     {
@@ -36,68 +49,75 @@
     }
 }
 
-<div style="margin-bottom: 25px;">
-    <h2 style="font-size: 28px; font-weight: 700; color: #1e293b;">
-        Dashboard
-    </h2>
-    <p style="color: #64748b; font-size: 15px;">
-        Welcome back, @UserState.SelectedUser?.Name!
-        Here's an overview of your tasks.
-    </p>
-</div>
+@if (isLoading)
+{
+    <p>Loading...</p>
+}
+else
+{
+    <div style="margin-bottom: 25px;">
+        <h2 style="font-size: 28px; font-weight: 700; color: #1e293b;">
+            Dashboard
+        </h2>
+        <p style="color: #64748b; font-size: 15px;">
+            Welcome back, @UserState.SelectedUser?.Name!
+            Here's an overview of your tasks.
+        </p>
+    </div>
 
-<div style="display: grid;
+    <div style="display: grid;
     grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
     gap: 20px;
     width: 100%;
     margin: 25px 0;">
 
-    <div style="background-color: #eff6ff;
+        <div style="background-color: #eff6ff;
         border-radius: 12px;
         padding: 20px;
         border: 1px solid #bfdbfe;">
-        <h4>Total Tasks</h4>
-        <h2 style="color: #1d4ed8;">@TotalTasks</h2>
-    </div>
+            <h4>Total Tasks</h4>
+            <h2 style="color: #1d4ed8;">@TotalTasks</h2>
+        </div>
 
-    <div style="background-color: #fff7ed;
+        <div style="background-color: #fff7ed;
         border-radius: 12px;
         padding: 20px;
         border: 1px solid #fed7aa;">
-        <h4>To Do</h4>
-        <h2 style="color: #c2410c;">@ToDoTasks</h2>
-    </div>
+            <h4>To Do</h4>
+            <h2 style="color: #c2410c;">@ToDoTasks</h2>
+        </div>
 
-    <div style="background-color: #fefce8;
+        <div style="background-color: #fefce8;
         border-radius: 12px;
         padding: 20px;
         border: 1px solid #fde68a;">
-        <h4>In Progress</h4>
-        <h2 style="color: #a16207;">@InProgressTasks</h2>
-    </div>
+            <h4>In Progress</h4>
+            <h2 style="color: #a16207;">@InProgressTasks</h2>
+        </div>
 
-    <div style="background-color: #f0fdf4;
+        <div style="background-color: #f0fdf4;
         border-radius: 12px;
         padding: 20px;
         border: 1px solid #bbf7d0;">
-        <h4>Completed</h4>
-        <h2 style="color: #15803d;">@CompletedTasks</h2>
-    </div>
+            <h4>Completed</h4>
+            <h2 style="color: #15803d;">@CompletedTasks</h2>
+        </div>
 
-</div>
-<button style="background-color: white;
-        color: #334155;
-        padding: 10px 18px;
-        border: 1px solid #cbd5e1;
-        border-radius: 7px;
-        cursor: pointer;" @onclick="() => MyTasks()">
-    View My Tasks
-</button>
-<button style="background-color: #2563eb;
-        color: white;
-        padding: 10px 18px;
-        border: none;
-        border-radius: 7px;
-        cursor: pointer;" @onclick="() => GoToCreateTask()">
-    + Add Task
-</button>
+    </div>
+    <button style="background-color: white;
+    color: #334155;
+    padding: 10px 18px;
+    border: 1px solid #cbd5e1;
+    border-radius: 7px;
+    cursor: pointer;" @onclick="() => MyTasks()">
+        View My Tasks
+    </button>
+    <button style="background-color: #2563eb;
+    color: white;
+    padding: 10px 18px;
+    border: none;
+    border-radius: 7px;
+    cursor: pointer;" @onclick="() => GoToCreateTask()">
+        + Add Task
+    </button>
+}

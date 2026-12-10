@@ -8,6 +8,7 @@
 @inject IJSRuntime JS
 
 @code {
+    private bool isDeleting = false;
     private bool isLoading = true;
     private List<TaskItem> tasks = new();
 
@@ -43,23 +44,36 @@
     }
     private async Task DeleteTask(int taskId)
     {
-        bool confirmed = await JS.InvokeAsync<bool>(
-            "confirm",
-            "Are you sure you want to delete this task?");
-        if (!confirmed)
-        {
+        if (isDeleting)
             return;
-        }
-        var task = await Db.Tasks.FirstOrDefaultAsync(t => t.Id == taskId && t.UserId == UserState.SelectedUser!.Id);
 
-        if (task != null)
+        isDeleting = true;
+
+        try
         {
-            Db.Tasks.Remove(task);
-            await Db.SaveChangesAsync();
+            bool confirmed = await JS.InvokeAsync<bool>(
+                "confirm",
+                "Are you sure you want to delete this task?");
 
-            tasks.Remove(task);
+            if (!confirmed)
+                return;
+
+            var task = await Db.Tasks.FirstOrDefaultAsync(
+                t => t.Id == taskId &&
+                     t.UserId == UserState.SelectedUser!.Id);
+
+            if (task != null)
+            {
+                Db.Tasks.Remove(task);
+                await Db.SaveChangesAsync();
+
+                tasks.Remove(task);
+            }
         }
-    
+        finally
+        {
+            isDeleting = false;
+        }
     }
     private void GoToDashboard()
     {

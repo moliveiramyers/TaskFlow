@@ -1,11 +1,6 @@
 ﻿@using TaskFlow.Data
 @inherits LayoutComponentBase
 
-@inject UserState UserState
-@inject TaskFlowContext Db
-@inject IJSRuntime JS
-
-
 @code {
     private bool menuOpen = false;
 
@@ -13,15 +8,7 @@
     {
         menuOpen = !menuOpen;
     }
-    protected override async Task OnAfterRenderAsync(bool firstRender)
-    {
-        if (firstRender)
-        {
-            await UserState.RestoreUser(Db, JS);
-            StateHasChanged();
-        }
-    }
-}  
+}
 
 <div class="app-layout">
 

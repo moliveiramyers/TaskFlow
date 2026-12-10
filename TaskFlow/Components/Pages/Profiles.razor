@@ -1,3 +1,4 @@
+
 @page "/profiles"
 @using Microsoft.EntityFrameworkCore
 @using TaskFlow.Data
@@ -13,6 +14,7 @@
 
     private string errorMessage = "";
     private bool isCreatingAccount = false;
+
     private void ShowLogin()
     {
         isCreatingAccount = false;
@@ -24,9 +26,11 @@
         isCreatingAccount = true;
         errorMessage = "";
     }
+
     private async Task LoginOrRegister()
     {
         errorMessage = "";
+
         username = username.Trim();
         name = name.Trim();
 
@@ -35,7 +39,10 @@
             errorMessage = "Please enter your username.";
             return;
         }
-        var user = await Db.Users.FirstOrDefaultAsync(u => u.Username == username);
+
+        var user = await Db.Users
+            .FirstOrDefaultAsync(u => u.Username == username);
+
         if (isCreatingAccount)
         {
             if (string.IsNullOrWhiteSpace(name))
@@ -43,16 +50,19 @@
                 errorMessage = "Please enter your name to create an account.";
                 return;
             }
+
             if (user != null)
             {
                 errorMessage = "This username is already taken.";
                 return;
             }
+
             user = new User
             {
                 Name = name,
                 Username = username
             };
+
             Db.Users.Add(user);
             await Db.SaveChangesAsync();
         }
@@ -64,12 +74,15 @@
                 return;
             }
         }
+
         UserState.SetUser(user);
+
         await JS.InvokeVoidAsync("userStorage.saveUser", user.Id);
+
         Navigation.NavigateTo("/mytasks");
-       
     }
 }
+
 <div style="min-height: 75vh;
     display: flex;
     align-items: center;
@@ -95,25 +108,29 @@
         </div>
 
         <div style="display: flex; gap: 8px; margin-bottom: 25px;">
-            <button @onclick="ShowLogin" style="flex: 1;
-                padding: 11px;
-                border: none;
-                border-radius: 7px;
-                cursor: pointer;
-                font-weight: 600;
-                background: @(isCreatingAccount ? "#f1f5f9" : "#2563eb");
-                color: @(isCreatingAccount ? "#475569" : "white");">
+            <button type="button"
+                    @onclick="ShowLogin"
+                    style="flex: 1;
+                    padding: 11px;
+                    border: none;
+                    border-radius: 7px;
+                    cursor: pointer;
+                    font-weight: 600;
+                    background: @(isCreatingAccount ? "#f1f5f9" : "#2563eb");
+                    color: @(isCreatingAccount ? "#475569" : "white");">
                 Log In
             </button>
 
-            <button @onclick="ShowCreateAccount" style="flex: 1;
-                padding: 11px;
-                border: none;
-                border-radius: 7px;
-                cursor: pointer;
-                font-weight: 600;
-                background: @(isCreatingAccount ? "#2563eb" : "#f1f5f9");
-                color: @(isCreatingAccount ? "white" : "#475569");">
+            <button type="button"
+                    @onclick="ShowCreateAccount"
+                    style="flex: 1;
+                    padding: 11px;
+                    border: none;
+                    border-radius: 7px;
+                    cursor: pointer;
+                    font-weight: 600;
+                    background: @(isCreatingAccount ? "#2563eb" : "#f1f5f9");
+                    color: @(isCreatingAccount ? "white" : "#475569");">
                 Create Account
             </button>
         </div>
@@ -121,34 +138,62 @@
         @if (isCreatingAccount)
         {
             <div style="margin-bottom: 18px;">
-                <label for="name" style="display: block; margin-bottom: 7px; font-weight: 600;">
+                <label for="name"
+                       style="display: block; margin-bottom: 7px; font-weight: 600;">
                     Name
                 </label>
 
-                <InputText id="name" name="name" @bind-Value="name" placeholder="Enter your name"
-                           style="width: 100%; box-sizing: border-box; padding: 12px; border: 1px solid #cbd5e1; border-radius: 7px;" />
+                <input id="name"
+                       name="name"
+                       @bind="name"
+                       placeholder="Enter your name"
+                       style="width: 100%;
+                       box-sizing: border-box;
+                       padding: 12px;
+                       border: 1px solid #cbd5e1;
+                       border-radius: 7px;" />
             </div>
         }
 
         <div style="margin-bottom: 20px;">
-            <label for="username" style="display: block; margin-bottom: 7px; font-weight: 600;">
+            <label for="username"
+                   style="display: block; margin-bottom: 7px; font-weight: 600;">
                 Username
             </label>
 
-            <InputText id="username"
-           name="username" @bind-Value="username" placeholder="Enter your username"
-                       style="width: 100%; box-sizing: border-box; padding: 12px; border: 1px solid #cbd5e1; border-radius: 7px;" />
+            <input id="username"
+                   name="username"
+                   @bind="username"
+                   placeholder="Enter your username"
+                   style="width: 100%;
+                   box-sizing: border-box;
+                   padding: 12px;
+                   border: 1px solid #cbd5e1;
+                   border-radius: 7px;" />
         </div>
 
         @if (!string.IsNullOrEmpty(errorMessage))
         {
-            <p style="background: #fef2f2; color: #b91c1c; padding: 10px; border-radius: 7px; font-size: 13px;">
+            <p style="background: #fef2f2;
+                color: #b91c1c;
+                padding: 10px;
+                border-radius: 7px;
+                font-size: 13px;">
                 @errorMessage
             </p>
         }
 
-        <button @onclick="LoginOrRegister"
-                style="width: 100%; background: #2563eb; color: white; border: none; padding: 13px; border-radius: 7px; font-size: 15px; font-weight: 600; cursor: pointer;">
+        <button type="button"
+                @onclick="LoginOrRegister"
+                style="width: 100%;
+                background: #2563eb;
+                color: white;
+                border: none;
+                padding: 13px;
+                border-radius: 7px;
+                font-size: 15px;
+                font-weight: 600;
+                cursor: pointer;">
             @(isCreatingAccount ? "Create Account" : "Log In")
         </button>
 
